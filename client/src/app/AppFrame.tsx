@@ -233,40 +233,49 @@ export function AppFrame({ Routes, fallback = <RouteFallback /> }: AppFrameProps
 
   const [shouldLoadFloatingFaq, setShouldLoadFloatingFaq] = useState(false);
 
+  // Antes estas dos burbujas esperaban a la primera interacción (clic, tecla,
+  // toque o scroll) para cargarse. En el celular un simple deslizar ya cuenta
+  // como "touchstart", así que aparecían enseguida; en la laptop, con mouse o
+  // trackpad, un scroll pequeño disparaba el listener de "scroll" (iba con
+  // {once:true}) sin pasar el umbral de scrollY>24, y como esa bandera lo
+  // deja consumido de una sola vez, la burbuja podía quedarse sin aparecer
+  // nunca si la persona no llegaba a hacer clic ni a teclear. El soporte por
+  // WhatsApp y las preguntas frecuentes son accesos que deben verse siempre,
+  // en cualquier dispositivo, así que ahora se cargan solas poco después de
+  // que la página termina de cargar (mismo patrón que ya usa el fetch de la
+  // empresa más arriba), sin depender de qué haga la persona.
   useEffect(() => {
     if ((shouldLoadFloatingWhatsApp && shouldLoadFloatingFaq) || hideNavbar || typeof window === "undefined") return;
 
-    const enableFloatingWhatsApp = () => {
+    let timeoutId: ReturnType<typeof setTimeout> | undefined;
+    let idleCallbackId = 0;
+
+    const enableFloatingWidgets = () => {
       setShouldLoadFloatingWhatsApp(true);
       setShouldLoadFloatingFaq(true);
     };
 
-    const interactionEvents: Array<keyof WindowEventMap> = [
-      "pointerdown",
-      "keydown",
-      "touchstart",
-      "scroll",
-    ];
+    const scheduleFloatingWidgets = () => {
+      if ("requestIdleCallback" in window) {
+        idleCallbackId = window.requestIdleCallback(enableFloatingWidgets, { timeout: 2500 });
+        return;
+      }
 
-    const onInteraction = (event: Event) => {
-      if (!isMeaningfulInteraction(event)) return;
-      enableFloatingWhatsApp();
-      interactionEvents.forEach((eventName) => {
-        window.removeEventListener(eventName, onInteraction);
-      });
+      timeoutId = globalThis.setTimeout(enableFloatingWidgets, 1200);
     };
 
-    interactionEvents.forEach((eventName) => {
-      window.addEventListener(eventName, onInteraction, {
-        passive: true,
-        once: true,
-      });
-    });
+    if (document.readyState === "complete") {
+      scheduleFloatingWidgets();
+    } else {
+      window.addEventListener("load", scheduleFloatingWidgets, { once: true });
+    }
 
     return () => {
-      interactionEvents.forEach((eventName) => {
-        window.removeEventListener(eventName, onInteraction);
-      });
+      window.removeEventListener("load", scheduleFloatingWidgets);
+      if (timeoutId) window.clearTimeout(timeoutId);
+      if (idleCallbackId && "cancelIdleCallback" in window) {
+        window.cancelIdleCallback(idleCallbackId);
+      }
     };
   }, [hideNavbar, shouldLoadFloatingWhatsApp, shouldLoadFloatingFaq]);
 

@@ -137,8 +137,16 @@ export function CategoryScene({ block, products }: { block: SiteBlock; products:
     <div className="zx-category-grid">{items.map((item, index) => {
       const matchingProduct = products.find(product => isProductInCategory(product.category, item.title) && product.image);
       const artwork = getCategoryArtwork(item.title);
-      const matchingCutout = matchingProduct && getStorefrontProductImage(matchingProduct);
-      const image = toPublicImageUrl(item.image) || (matchingCutout && matchingCutout !== matchingProduct?.image ? matchingCutout : artwork);
+      // Antes esto solo usaba la foto real del producto cuando coincidia con
+      // una de las dos fotos de laptop ya recortadas a mano; para cualquier
+      // otra categoria (Accesorios, Impresoras y Escaneres...) la condicion
+      // nunca se cumplia y la tarjeta caia siempre en el arte generico de
+      // respaldo -que ademas, para esas dos categorias en concreto, resulto
+      // ser una foto de un set de microfonos, no un accesorio genuino. Ahora
+      // se usa la foto del producto que de verdad corresponde a esa
+      // categoria; el arte generico queda solo para cuando no hay ningun
+      // producto con foto en ella.
+      const image = toPublicImageUrl(item.image) || (matchingProduct ? getStorefrontProductImage(matchingProduct) : artwork);
       return <a className="zx-category" key={`${item.title}-${index}`} href={item.href || '/shop'} data-zx-reveal>
         <div className="zx-category-top"><span>{String(index + 1).padStart(2, '0')}</span><span className="zx-round-arrow" aria-hidden="true">↗</span></div>
         <div className="zx-category-art" aria-hidden="true"><SceneImage src={image || artwork} fallbackSrc={artwork} alt="" /></div>
