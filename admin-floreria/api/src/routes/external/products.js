@@ -143,7 +143,7 @@ router.get('/', async (req, res) => {
       })
       .slice(0, limit || products.length)
       .map((p) => {
-      const offer = getProductOffer(p);
+      const offer = getProductOffer(p, undefined, { fakeDisplay: true });
       // Descriptions are authored as multiline text in the administrator.
       // Preserve paragraphs, indentation and quotes; only normalize line endings.
       const fullDescription = String(p.description ?? '').replace(/\r\n?/g, '\n');

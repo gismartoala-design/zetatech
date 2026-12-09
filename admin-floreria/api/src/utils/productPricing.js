@@ -1,4 +1,12 @@
-function getProductOffer(product, now = new Date()) {
+// Cuando un producto no tiene ninguna oferta real configurada, la tienda
+// igual muestra un precio "antes" tachado para que la tarjeta siempre luzca
+// con descuento y genere expectativa de compra. Lo que se cobra no cambia:
+// solo se infla el precio tachado a partir del precio real. Por eso este
+// porcentaje es puramente de presentación y nunca debe usarse para calcular
+// el total de un pedido (eso sigue viviendo en discountRules.js).
+const DEFAULT_DISPLAY_DISCOUNT_PERCENT = 20;
+
+function getProductOffer(product, now = new Date(), { fakeDisplay = false } = {}) {
   const variant = product.hasVariants ? product.variants?.find(v => v.isDefault) || product.variants?.[0] : null;
   const originalPrice = Number(variant ? variant.price : product.price || 0);
   const discounts = (product.discounts_products || []).map(row => row.discounts).filter(discount => {
@@ -11,7 +19,13 @@ function getProductOffer(product, now = new Date()) {
   }).sort((a,b) => Number(b.priority || 0) - Number(a.priority || 0) || Number(b.percent_value || b.percent / 100) - Number(a.percent_value || a.percent / 100) || Number(a.id) - Number(b.id));
   const applied = discounts.some(d => !d.stackable) ? discounts.slice(0,1) : discounts;
   const currentPrice = Math.round(applied.reduce((price,discount) => price * (1 - Number(discount.percent_value ?? Number(discount.percent || 0) / 100)), originalPrice) * 100) / 100;
-  const offerActive = currentPrice < originalPrice && currentPrice > 0;
-  return { originalPrice, currentPrice: offerActive ? currentPrice : originalPrice, discountPercent: offerActive ? Math.round((1 - currentPrice / originalPrice) * 100) : 0, offerActive };
+  const realOfferActive = currentPrice < originalPrice && currentPrice > 0;
+
+  if (realOfferActive || !fakeDisplay || currentPrice <= 0) {
+    return { originalPrice, currentPrice: realOfferActive ? currentPrice : originalPrice, discountPercent: realOfferActive ? Math.round((1 - currentPrice / originalPrice) * 100) : 0, offerActive: realOfferActive };
+  }
+
+  const fakeOriginalPrice = Math.round((currentPrice / (1 - DEFAULT_DISPLAY_DISCOUNT_PERCENT / 100)) * 100) / 100;
+  return { originalPrice: fakeOriginalPrice, currentPrice, discountPercent: DEFAULT_DISPLAY_DISCOUNT_PERCENT, offerActive: true };
 }
 module.exports = { getProductOffer };
