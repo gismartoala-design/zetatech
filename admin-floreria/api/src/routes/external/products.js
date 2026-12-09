@@ -96,6 +96,9 @@ router.get('/', async (req, res) => {
     const where = { isActive: true, isDeleted: false };
     if (featured === 'true') where.featured = true;
 
+    const company = await prisma.company.findFirst({ where: { isActive: true }, select: { settings: true } });
+    const displayDiscountPercent = Number(company?.settings?.storeDisplayDiscountPercent);
+
     const products = await prisma.product.findMany({
       where,
       select: {
@@ -143,7 +146,7 @@ router.get('/', async (req, res) => {
       })
       .slice(0, limit || products.length)
       .map((p) => {
-      const offer = getProductOffer(p, undefined, { fakeDisplay: true });
+      const offer = getProductOffer(p, undefined, { fakeDisplay: true, displayDiscountPercent });
       // Descriptions are authored as multiline text in the administrator.
       // Preserve paragraphs, indentation and quotes; only normalize line endings.
       const fullDescription = String(p.description ?? '').replace(/\r\n?/g, '\n');

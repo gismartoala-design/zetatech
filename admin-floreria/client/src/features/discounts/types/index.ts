@@ -23,6 +23,7 @@ export interface Discount {
   code_auto_generated?: boolean;
   max_uses?: number | null;
   uses?: number;
+  first_purchase_only?: boolean;
   discount_types: DiscountType;
   products: Product[];
   is_active: boolean;
@@ -40,6 +41,7 @@ export interface UpdateDiscountPayload {
   code?: string | null;
   generate_code?: boolean;
   max_uses?: number | null;
+  first_purchase_only?: boolean;
 }
 
 export interface GetDiscountTypesResponse {

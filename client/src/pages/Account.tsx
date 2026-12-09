@@ -75,7 +75,12 @@ function PasswordField({
 
 function AuthPanel() {
   const { setAccount } = useAccountSession();
-  const [mode, setMode] = useState<Mode>('login');
+  // El botón "Crear mi cuenta gratis" de la ventana de bienvenida enlaza
+  // directo aquí con ?modo=registro para no hacer a la persona elegir la
+  // pestaña otra vez.
+  const [mode, setMode] = useState<Mode>(() => (
+    typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('modo') === 'registro' ? 'register' : 'login'
+  ));
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');

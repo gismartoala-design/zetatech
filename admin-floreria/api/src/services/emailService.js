@@ -562,6 +562,34 @@ class EmailService {
     return { success: true, messageId: result.messageId };
   }
 
+  /** Se envía una sola vez, justo cuando se confirma el correo del registro
+   * (no al pedir el código): recibir el cupón antes de verificar invitaría a
+   * crear cuentas con correos ajenos solo para cosechar cupones. */
+  async sendWelcomeEmail({ email, name }) {
+    const companyName = process.env.COMPANY_NAME || "ZettaTech";
+    const storeUrl = process.env.STORE_URL || "https://zettatechtienda.com";
+    const html = `<div style="font-family:Arial,Helvetica,sans-serif;max-width:520px;margin:auto;color:#17251c">
+      ${EMAIL_LOGO_HTML_SMALL}
+      <h2 style="color:#176333;margin:18px 0 10px">¡Bienvenido${String(name || "").trim() ? `, ${String(name).trim()}` : ""}!</h2>
+      <p style="line-height:1.6">Tu cuenta en ${companyName} ya está lista. Como regalo de bienvenida, tienes un cupón del 10% de descuento para tu primera compra:</p>
+      <p style="text-align:center;margin:26px 0">
+        <span style="display:inline-block;background:#e6f7ef;color:#0b6a35;padding:14px 26px;border-radius:12px;font-weight:700;font-size:24px;letter-spacing:1px;border:2px dashed #0b6a35">ZETTATECH10</span>
+      </p>
+      <p style="line-height:1.6;color:#526557;font-size:13px">Válido únicamente en tu primera compra. Ingresa el código en el checkout para aplicarlo.</p>
+      <p style="text-align:center;margin-top:24px">
+        <a href="${storeUrl}/shop" style="background:#176333;padding:12px 22px;color:#fff;text-decoration:none;font-weight:700;border-radius:8px;display:inline-block">Ir a la tienda</a>
+      </p>
+    </div>`;
+    const result = await this.transporter.sendMail({
+      from: getDefaultFrom(),
+      to: email,
+      subject: `¡Bienvenido a ${companyName}! Aquí tienes tu 10% de descuento`,
+      html,
+      attachments: EMAIL_LOGO_ATTACHMENT,
+    });
+    return { success: true, messageId: result.messageId };
+  }
+
   async verifyConnection() {
     const { ok } = await this.verifyConnectionDetailed();
     return ok;

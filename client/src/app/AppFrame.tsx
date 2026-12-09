@@ -23,6 +23,9 @@ const FloatingFaq = lazy(() =>
 const CartSheet = lazy(() =>
   import("@/components/CartSheet").then((module) => ({ default: module.CartSheet })),
 );
+const WelcomePopup = lazy(() =>
+  import("@/components/WelcomePopup").then((module) => ({ default: module.WelcomePopup })),
+);
 
 function isMeaningfulInteraction(event: Event) {
   if (event.type === "scroll") {
@@ -316,6 +319,11 @@ export function AppFrame({ Routes, fallback = <RouteFallback /> }: AppFrameProps
       {shouldLoadFloatingFaq && !hideNavbar ? (
         <Suspense fallback={null}>
           <FloatingFaq items={faqBlock?.items} />
+        </Suspense>
+      ) : null}
+      {shouldLoadFloatingFaq && !hideNavbar ? (
+        <Suspense fallback={null}>
+          <WelcomePopup />
         </Suspense>
       ) : null}
       {!hideNavbar && isCartOpen ? (

@@ -4,9 +4,13 @@
 // solo se infla el precio tachado a partir del precio real. Por eso este
 // porcentaje es puramente de presentación y nunca debe usarse para calcular
 // el total de un pedido (eso sigue viviendo en discountRules.js).
-const DEFAULT_DISPLAY_DISCOUNT_PERCENT = 20;
+// El valor por defecto es solo el respaldo si el admin aún no configuró uno
+// propio (ver Company.settings.storeDisplayDiscountPercent): el % mostrado
+// debe ajustarse según la capacidad real de responder a ese precio en el
+// mercado, no quedar fijo para siempre.
+const FALLBACK_DISPLAY_DISCOUNT_PERCENT = 20;
 
-function getProductOffer(product, now = new Date(), { fakeDisplay = false } = {}) {
+function getProductOffer(product, now = new Date(), { fakeDisplay = false, displayDiscountPercent } = {}) {
   const variant = product.hasVariants ? product.variants?.find(v => v.isDefault) || product.variants?.[0] : null;
   const originalPrice = Number(variant ? variant.price : product.price || 0);
   const discounts = (product.discounts_products || []).map(row => row.discounts).filter(discount => {
@@ -25,7 +29,10 @@ function getProductOffer(product, now = new Date(), { fakeDisplay = false } = {}
     return { originalPrice, currentPrice: realOfferActive ? currentPrice : originalPrice, discountPercent: realOfferActive ? Math.round((1 - currentPrice / originalPrice) * 100) : 0, offerActive: realOfferActive };
   }
 
-  const fakeOriginalPrice = Math.round((currentPrice / (1 - DEFAULT_DISPLAY_DISCOUNT_PERCENT / 100)) * 100) / 100;
-  return { originalPrice: fakeOriginalPrice, currentPrice, discountPercent: DEFAULT_DISPLAY_DISCOUNT_PERCENT, offerActive: true };
+  const percent = Number.isFinite(displayDiscountPercent) && displayDiscountPercent > 0 && displayDiscountPercent < 100
+    ? displayDiscountPercent
+    : FALLBACK_DISPLAY_DISCOUNT_PERCENT;
+  const fakeOriginalPrice = Math.round((currentPrice / (1 - percent / 100)) * 100) / 100;
+  return { originalPrice: fakeOriginalPrice, currentPrice, discountPercent: percent, offerActive: true };
 }
-module.exports = { getProductOffer };
+module.exports = { getProductOffer, FALLBACK_DISPLAY_DISCOUNT_PERCENT };

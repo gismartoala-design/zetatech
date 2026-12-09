@@ -33,6 +33,13 @@ const AJUSTES = [
       `ALTER TABLE "public"."customers" ADD COLUMN IF NOT EXISTS "lastLoginAt" TIMESTAMP(3);`,
     ],
   },
+  {
+    nombre: "discounts.first_purchase_only",
+    descripcion: "cupones que solo aplican en la primera compra de cada correo",
+    sentencias: [
+      `ALTER TABLE "public"."discounts" ADD COLUMN IF NOT EXISTS "first_purchase_only" BOOLEAN NOT NULL DEFAULT false;`,
+    ],
+  },
 ];
 
 async function asegurarEsquema({ silencioso = false } = {}) {

@@ -6,7 +6,7 @@ import { Seo } from '@/components/Seo';
 import { toPublicImageUrl } from '@/lib/media';
 import { isProductInCategory } from '@shared/catalog';
 import { useStorefrontProducts } from '@/hooks/useStorefrontProducts';
-import { CategoryScene, EditorialScene, ProductJourney, useSceneMotion } from '@/components/StorefrontScenes';
+import { CategoryScene, EditorialScene, FeaturedProductScene, ProductJourney, useSceneMotion } from '@/components/StorefrontScenes';
 import { StorefrontNavigation } from '@/components/StorefrontNavigation';
 import { ProductCard } from '@/components/ProductCard';
 import { useCart } from '@/context/CartContext';
@@ -61,7 +61,11 @@ export default function Home() {
         renderBlock={block => {
           // Only an explicitly selected hero product may replace the fixed campaign.
           if (block.type === 'hero') return <ProductJourney block={block} product={block.productIds[0] ? products.find(product => product.id === block.productIds[0]) : undefined} />;
-          if (block.type === 'benefits') return <CategoryScene block={block} products={products} />;
+          // El producto estrella va justo después de "Encuentra lo que va
+          // contigo" y antes del catálogo: ambas secciones ya llevan a la
+          // tienda, así que un empujón de un solo producto entre medio tiene
+          // más sentido que repetir el mismo destino dos veces seguidas.
+          if (block.type === 'benefits') return <><CategoryScene block={block} products={products} /><FeaturedProductScene products={products} /></>;
           if (block.type === 'brands') return <StorefrontBrands block={block} />;
           if (block.type === 'image') return <EditorialScene block={block} index={document.blocks.filter(item => item.type === 'image').findIndex(item => item.id === block.id)} />;
           if (block.type === 'faq') return null;

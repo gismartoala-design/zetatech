@@ -26,6 +26,7 @@ export function DiscountFormModal({ discount, onSave, trigger, discountTypes, up
   const [code, setCode] = useState<string>("");
   const [generateCode, setGenerateCode] = useState<boolean>(false);
   const [maxUses, setMaxUses] = useState<string>("");
+  const [firstPurchaseOnly, setFirstPurchaseOnly] = useState<boolean>(false);
 
   const toDateTimeLocalValue = (iso?: string | null) => {
     if (!iso) return "";
@@ -53,6 +54,7 @@ export function DiscountFormModal({ discount, onSave, trigger, discountTypes, up
       setCode(discount.code ?? "");
       setGenerateCode(false);
       setMaxUses(discount.max_uses != null ? String(discount.max_uses) : "");
+      setFirstPurchaseOnly(Boolean(discount.first_purchase_only));
     } else {
       setPercent(0);
       setDescription("");
@@ -62,6 +64,7 @@ export function DiscountFormModal({ discount, onSave, trigger, discountTypes, up
       setCode("");
       setGenerateCode(false);
       setMaxUses("");
+      setFirstPurchaseOnly(false);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [discount]);
@@ -76,6 +79,7 @@ export function DiscountFormModal({ discount, onSave, trigger, discountTypes, up
       code: generateCode ? null : (code || null),
       generate_code: generateCode,
       max_uses: maxUses ? Number(maxUses) : null,
+      first_purchase_only: typeId === 4 ? firstPurchaseOnly : false,
     };
 
     if (discount) {
@@ -205,6 +209,14 @@ export function DiscountFormModal({ discount, onSave, trigger, discountTypes, up
                   onChange={(e) => setGenerateCode(e.target.checked)}
                 />
                 Generar código automáticamente
+              </label>
+              <label className="flex items-center gap-2 text-sm mt-2">
+                <input
+                  type="checkbox"
+                  checked={firstPurchaseOnly}
+                  onChange={(e) => setFirstPurchaseOnly(e.target.checked)}
+                />
+                Solo válido en la primera compra de cada cliente
               </label>
             </div>
           }

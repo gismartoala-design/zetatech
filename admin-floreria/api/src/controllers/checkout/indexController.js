@@ -171,7 +171,19 @@ exports.processCheckout = async (req, res) => {
         },
       });
 
-      if (couponDiscount && isDiscountActive(couponDiscount, now)) {
+      let couponEligible = Boolean(couponDiscount) && isDiscountActive(couponDiscount, now);
+      if (couponEligible && couponDiscount.first_purchase_only) {
+        // El correo no viene de ninguna sesión (el checkout sigue siendo
+        // anónimo): "primera compra" se decide por si ese correo ya tiene
+        // algún pedido registrado, que es el único rastro de identidad que
+        // existe en este flujo.
+        const previousOrder = billingData.customerEmail
+          ? await db.order.findFirst({ where: { customerEmail: billingData.customerEmail } })
+          : null;
+        if (!billingData.customerEmail || previousOrder) couponEligible = false;
+      }
+
+      if (couponEligible) {
         couponDiscountPercent = couponDiscount.percent ?? null;
 
         if (couponDiscountPercent) {

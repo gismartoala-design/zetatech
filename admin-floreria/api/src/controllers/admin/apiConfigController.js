@@ -547,6 +547,73 @@ const updatePaymentSettings = async (req, res) => {
   }
 };
 
+// El "precio antes/ahora" que se le muestra a quien no tiene una oferta real
+// configurada depende de este %: se deja en manos del admin porque solo la
+// tienda sabe cuánto margen aguanta el mercado en cada momento, no puede
+// quedar fijo en el código.
+const getDisplayDiscount = async (req, res) => {
+  try {
+    const company = await getCompanyForAdmin(req.user?.adminId);
+
+    if (!company) {
+      return res.status(404).json({
+        status: "error",
+        message: "Empresa no encontrada para este usuario.",
+      });
+    }
+
+    const { FALLBACK_DISPLAY_DISCOUNT_PERCENT } = require("../../utils/productPricing");
+    const stored = Number(company.settings?.storeDisplayDiscountPercent);
+
+    return res.json({
+      status: "success",
+      data: {
+        percent: Number.isFinite(stored) && stored > 0 && stored < 100 ? stored : FALLBACK_DISPLAY_DISCOUNT_PERCENT,
+      },
+    });
+  } catch (error) {
+    console.error("Error getting display discount:", error);
+    return res.status(500).json({
+      status: "error",
+      message: "Error al obtener el % de descuento mostrado.",
+    });
+  }
+};
+
+const updateDisplayDiscount = async (req, res) => {
+  try {
+    const company = await getCompanyForAdmin(req.user?.adminId);
+
+    if (!company) {
+      return res.status(404).json({
+        status: "error",
+        message: "Empresa no encontrada para este usuario.",
+      });
+    }
+
+    const percent = Number(req.body?.percent);
+    if (!Number.isFinite(percent) || percent <= 0 || percent >= 100) {
+      return res.status(400).json({
+        status: "error",
+        message: "El porcentaje debe ser un número entre 1 y 99.",
+      });
+    }
+
+    const currentSettings = company.settings && typeof company.settings === "object" ? company.settings : {};
+    const mergedSettings = { ...currentSettings, storeDisplayDiscountPercent: percent };
+
+    await prisma.company.update({ where: { id: company.id }, data: { settings: mergedSettings } });
+
+    return res.json({ status: "success", message: "Porcentaje actualizado.", data: { percent } });
+  } catch (error) {
+    console.error("Error updating display discount:", error);
+    return res.status(500).json({
+      status: "error",
+      message: "Error al guardar el % de descuento mostrado.",
+    });
+  }
+};
+
 const testPaypalSettings = async (req, res) => {
   try {
     const company = await getCompanyForAdmin(req.user?.adminId);
@@ -601,5 +668,7 @@ module.exports = {
   getApiLogs,
   getPaymentSettings,
   updatePaymentSettings,
+  getDisplayDiscount,
+  updateDisplayDiscount,
   testPaypalSettings,
 };

@@ -72,6 +72,7 @@ exports.updateDiscounts = async (req, res) => {
     code,
     generate_code,
     max_uses,
+    first_purchase_only,
   } = req.body;
 
   try {
@@ -87,6 +88,7 @@ exports.updateDiscounts = async (req, res) => {
       code,
       generate_code,
       max_uses,
+      first_purchase_only,
     });
     res.status(200).json({ message: "Descuento actualizado correctamente", data: updatedDiscount, status: "success" });
   } catch (error) {
@@ -120,6 +122,7 @@ exports.insertDiscounts = async (req, res) => {
       code,
       generate_code,
       max_uses,
+      first_purchase_only,
     } = req.body;
 
     try {
@@ -134,6 +137,7 @@ exports.insertDiscounts = async (req, res) => {
           code,
           generate_code,
           max_uses,
+          first_purchase_only,
         });
         res.status(201).json({ message: "Descuento creado correctamente", data: newDiscount, status: "success" });
     } catch (error) {

@@ -59,8 +59,16 @@
 .zx-section-heading{max-width:1240px;margin:0 auto 48px}
 .zx-storefront .zx-section-heading h2{max-width:18ch;font-weight:550;font-size:clamp(32px,4vw,54px);margin:18px 0}
 .zx-section-heading>.zx-eyebrow{opacity:.6}
-.zx-category-grid{max-width:1240px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin:auto}
-.zx-category{position:relative;isolation:isolate;display:flex;flex-direction:column;min-height:370px;padding:28px;border:1px solid #233d231f;border-radius:5px;text-decoration:none;color:inherit;background:linear-gradient(145deg,#eff3ed,#e1e9df);overflow:hidden;transition:transform .35s,border-color .35s,box-shadow .35s}
+.zx-section-heading-row{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.zx-section-heading-row h2{margin:18px 0!important}
+.zx-carousel-nav{display:flex;gap:8px;flex-shrink:0}
+.zx-carousel-arrow{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;border:1px solid #233d2340;background:transparent;color:inherit;font-size:20px;line-height:1;cursor:pointer;transition:background .25s,color .25s,border-color .25s}
+.zx-carousel-arrow:hover{background:var(--zt-accent);border-color:var(--zt-accent);color:#fff}
+/* El carrusel se desplaza horizontalmente en vez de crecer hacia abajo al
+   agregar más categorías: cada tarjeta ocupa un ancho fijo y hace snap. */
+.zx-category-grid{max-width:1240px;display:flex;gap:20px;margin:auto;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-left:4px;scrollbar-width:none}
+.zx-category-grid::-webkit-scrollbar{display:none}
+.zx-category{position:relative;isolation:isolate;display:flex;flex:0 0 clamp(250px,27vw,320px);flex-direction:column;min-height:370px;padding:28px;border:1px solid #233d231f;border-radius:5px;text-decoration:none;color:inherit;background:linear-gradient(145deg,#eff3ed,#e1e9df);overflow:hidden;scroll-snap-align:start;transition:transform .35s,border-color .35s,box-shadow .35s}
 .zx-category:nth-child(3n+2){background:linear-gradient(145deg,#e7eee5,#d0ddcd)}
 .zx-category:nth-child(3n){background:linear-gradient(145deg,#e0e8e0,#c0d3c6)}
 .zx-category:hover{transform:translateY(-6px);border-color:var(--zt-accent);box-shadow:0 22px 40px -28px #16492e66}

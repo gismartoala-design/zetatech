@@ -143,6 +143,9 @@ router.post('/verify', async (req, res, next) => {
     });
     res.cookie(COOKIE, signCustomerSession(verified), sessionCookieOptions());
     res.json({ status: 'success', data: publicCustomer(verified) });
+    // No bloquea la respuesta ni la verificación si el correo falla: la cuenta
+    // ya quedó creada, el cupón de bienvenida es un extra, no un requisito.
+    emailService.sendWelcomeEmail({ email: verified.email, name: verified.name }).catch(err => console.error('No se pudo enviar el correo de bienvenida:', err));
   } catch (e) { next(e); }
 });
 

@@ -164,6 +164,7 @@ async function updateDiscounts({
   code,
   generate_code,
   max_uses,
+  first_purchase_only,
 }) {
   try {
     assertPercentRange(percent);
@@ -201,6 +202,10 @@ async function updateDiscounts({
       where: { id },
       data: {
         percent,
+        // discountRules.js (que calcula lo que de verdad se cobra en el
+        // checkout) solo lee percent_value, nunca percent: sin esto el
+        // descuento se ve en la tienda pero cobra el precio completo.
+        percent_value: percent != null ? Number(percent) / 100 : null,
         description,
         discount_types: { connect: { id: discount_type } },
         starts_at: starts_at ? new Date(starts_at) : null,
@@ -210,6 +215,7 @@ async function updateDiscounts({
         code: normalizedCode,
         code_auto_generated: Boolean(generate_code),
         max_uses: max_uses != null ? Number(max_uses) : null,
+        first_purchase_only: Boolean(first_purchase_only),
       },
       select: {
         id: true,
@@ -223,6 +229,7 @@ async function updateDiscounts({
         code_auto_generated: true,
         max_uses: true,
         uses: true,
+        first_purchase_only: true,
         discount_types: {
           select: {
             id: true,
@@ -273,6 +280,7 @@ async function insertDiscounts({
   code,
   generate_code,
   max_uses,
+  first_purchase_only,
 }) {
   try {
     assertPercentRange(percent);
@@ -284,6 +292,7 @@ async function insertDiscounts({
     const newDiscount = await db.discounts.create({
       data: {
         percent,
+        percent_value: percent != null ? Number(percent) / 100 : null,
         description,
         discount_types: { connect: { id: discount_type } },
         starts_at: starts_at ? new Date(starts_at) : null,
@@ -293,6 +302,7 @@ async function insertDiscounts({
         code: normalizedCode,
         code_auto_generated: Boolean(generate_code),
         max_uses: max_uses != null ? Number(max_uses) : null,
+        first_purchase_only: Boolean(first_purchase_only),
       },
       select: {
         id: true,
@@ -306,6 +316,7 @@ async function insertDiscounts({
         code_auto_generated: true,
         max_uses: true,
         uses: true,
+        first_purchase_only: true,
         discount_types: {
           select: {
             id: true,

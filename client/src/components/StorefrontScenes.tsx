@@ -131,10 +131,29 @@ export function CategoryScene({ block, products }: { block: SiteBlock; products:
   const defaults = defaultSite.blocks.find(item => item.type === 'benefits')!;
   const isDefault = JSON.stringify(block.items) === JSON.stringify(defaults.items);
   const roots = buildCategoryTree(products.map(product => product.category));
-  const items = isDefault && roots.length ? roots.slice(0,6).map(root => ({title:root.name,text:'Explorar colección',image:'',href:getCategoryPath(root.name)})) : block.items;
+  // Se muestran todas las categorías disponibles (ya no solo las 6 primeras):
+  // al ir en carrusel horizontal, agregar más categorías con el tiempo no
+  // alarga la página hacia abajo, así que no hace falta recortar la lista.
+  const items = isDefault && roots.length ? roots.map(root => ({title:root.name,text:'Explorar colección',image:'',href:getCategoryPath(root.name)})) : block.items;
+  const trackRef = useRef<HTMLDivElement>(null);
+  const scrollByCards = (direction: 1 | -1) => {
+    const track = trackRef.current;
+    if (!track) return;
+    track.scrollBy({ left: direction * Math.min(track.clientWidth * 0.8, 640), behavior: 'smooth' });
+  };
   return <section id={block.id} className="zx-categories zx-section" style={{ background: block.background, color: block.foreground }}>
-    <div className="zx-section-heading" data-zx-reveal><span className="zx-eyebrow">{block.eyebrow || 'Elige tu mundo'}</span><h2>{block.title}</h2>{block.text && <p>{block.text}</p>}</div>
-    <div className="zx-category-grid">{items.map((item, index) => {
+    <div className="zx-section-heading" data-zx-reveal>
+      <span className="zx-eyebrow">{block.eyebrow || 'Elige tu mundo'}</span>
+      <div className="zx-section-heading-row">
+        <h2>{block.title}</h2>
+        {items.length > 1 && <div className="zx-carousel-nav">
+          <button type="button" className="zx-carousel-arrow" onClick={() => scrollByCards(-1)} aria-label="Ver categorías anteriores">‹</button>
+          <button type="button" className="zx-carousel-arrow" onClick={() => scrollByCards(1)} aria-label="Ver categorías siguientes">›</button>
+        </div>}
+      </div>
+      {block.text && <p>{block.text}</p>}
+    </div>
+    <div className="zx-category-grid" ref={trackRef}>{items.map((item, index) => {
       const matchingProduct = products.find(product => isProductInCategory(product.category, item.title) && product.image);
       const artwork = getCategoryArtwork(item.title);
       // Antes esto solo usaba la foto real del producto cuando coincidia con
@@ -153,6 +172,32 @@ export function CategoryScene({ block, products }: { block: SiteBlock; products:
         <div className="zx-category-copy"><h3>{formatCategoryDisplayName(item.title)}</h3>{item.text && <p>{item.text}</p>}</div>
       </a>;
     })}</div>
+  </section>;
+}
+
+/** Un solo producto destacado entre "Encuentra lo que va contigo" y el
+ * catálogo: ambas secciones ya llevan a la tienda, así que aquí se muestra
+ * el producto que más se vende para darle un empujón extra antes de llegar
+ * al catálogo completo. */
+export function FeaturedProductScene({ products }: { products: Product[] }) {
+  const product = products.find(item => item.isBestSeller) || products[0];
+  if (!product) return null;
+  const image = getStorefrontProductImage(product);
+  return <section className="zx-section zx-featured-product">
+    <div className="zx-section-heading" data-zx-reveal><span className="zx-eyebrow">Producto estrella</span><h2>Lo que más se lleva la gente</h2></div>
+    <article className="zt-spotlight-slide" data-zx-reveal>
+      <div className="zt-spotlight-copy">
+        <span className="zt-spotlight-badge">Más vendido</span>
+        <h3>{product.name}</h3>
+        <PriceDisplay price={product.price} originalPrice={product.originalPrice} />
+        <span className="zt-spotlight-stock">{getStockLabel(product.stock)}</span>
+        <div className="zt-spotlight-actions">
+          <a className="zt-button zx-primary" href={getProductPath(product)}>Comprar ahora<span aria-hidden="true">↗</span></a>
+          <a className="zt-spotlight-link" href={getProductPath(product)}>Ver detalles <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+      <div className="zt-spotlight-media"><SceneImage src={image} alt={product.name} /></div>
+    </article>
   </section>;
 }
 
