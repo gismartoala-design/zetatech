@@ -40,6 +40,14 @@ const AJUSTES = [
       `ALTER TABLE "public"."discounts" ADD COLUMN IF NOT EXISTS "first_purchase_only" BOOLEAN NOT NULL DEFAULT false;`,
     ],
   },
+  {
+    nombre: "products.fakeDiscount",
+    descripcion: "control manual del descuento fantasma (precio antes/ahora) por producto",
+    sentencias: [
+      `ALTER TABLE "public"."products" ADD COLUMN IF NOT EXISTS "fakeDiscountEnabled" BOOLEAN;`,
+      `ALTER TABLE "public"."products" ADD COLUMN IF NOT EXISTS "fakeDiscountPercent" DOUBLE PRECISION;`,
+    ],
+  },
 ];
 
 async function asegurarEsquema({ silencioso = false } = {}) {

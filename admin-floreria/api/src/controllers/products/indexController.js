@@ -30,6 +30,8 @@ const productListSelect = {
   isActive: true,
   featured: true,
   hasVariants: true,
+  fakeDiscountEnabled: true,
+  fakeDiscountPercent: true,
   createdAt: true,
   variants: {
     where: { isDeleted: false },

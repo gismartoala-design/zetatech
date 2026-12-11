@@ -17,6 +17,8 @@ export interface Product {
   isActive: boolean;
   featured: boolean;
   hasVariants: boolean;
+  fakeDiscountEnabled: boolean | null;
+  fakeDiscountPercent: number | null;
   createdAt: string;
   // Para productos con variantes
   variants?: Array<Variant>;
@@ -46,4 +48,6 @@ export interface FormData {
   isActive: boolean;
   featured: boolean;
   hasVariants: boolean;
+  fakeDiscountEnabled: boolean;
+  fakeDiscountPercent: number | null;
 }

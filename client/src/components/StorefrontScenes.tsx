@@ -175,29 +175,49 @@ export function CategoryScene({ block, products }: { block: SiteBlock; products:
   </section>;
 }
 
-/** Un solo producto destacado entre "Encuentra lo que va contigo" y el
- * catálogo: ambas secciones ya llevan a la tienda, así que aquí se muestra
- * el producto que más se vende para darle un empujón extra antes de llegar
- * al catálogo completo. */
+/** Productos estrella entre "Encuentra lo que va contigo" y el catálogo: ambas
+ * secciones ya llevan a la tienda, así que aquí se da un empujón extra con
+ * los productos que el admin marcó como "Producto destacado" antes de llegar
+ * al catálogo completo. Si no hay ninguno marcado, se usa el primero
+ * disponible para que la sección nunca quede vacía. */
 export function FeaturedProductScene({ products }: { products: Product[] }) {
-  const product = products.find(item => item.isBestSeller) || products[0];
-  if (!product) return null;
-  const image = getStorefrontProductImage(product);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const featured = products.filter(item => item.isBestSeller);
+  const items = featured.length ? featured : products.slice(0, 1);
+  if (!items.length) return null;
+  const scrollByCards = (direction: 1 | -1) => {
+    const track = trackRef.current;
+    if (!track) return;
+    track.scrollBy({ left: direction * Math.min(track.clientWidth * 0.8, 640), behavior: 'smooth' });
+  };
   return <section className="zx-section zx-featured-product">
-    <div className="zx-section-heading" data-zx-reveal><span className="zx-eyebrow">Producto estrella</span><h2>Lo que más se lleva la gente</h2></div>
-    <article className="zt-spotlight-slide" data-zx-reveal>
-      <div className="zt-spotlight-copy">
-        <span className="zt-spotlight-badge">Más vendido</span>
-        <h3>{product.name}</h3>
-        <PriceDisplay price={product.price} originalPrice={product.originalPrice} />
-        <span className="zt-spotlight-stock">{getStockLabel(product.stock)}</span>
-        <div className="zt-spotlight-actions">
-          <a className="zt-button zx-primary" href={getProductPath(product)}>Comprar ahora<span aria-hidden="true">↗</span></a>
-          <a className="zt-spotlight-link" href={getProductPath(product)}>Ver detalles <span aria-hidden="true">↗</span></a>
-        </div>
+    <div className="zx-section-heading" data-zx-reveal>
+      <div className="zx-section-heading-row">
+        <div><span className="zx-eyebrow">Producto estrella</span><h2>Lo que más se lleva la gente</h2></div>
+        {items.length > 1 && <div className="zx-carousel-nav">
+          <button type="button" className="zx-carousel-arrow" onClick={() => scrollByCards(-1)} aria-label="Ver producto anterior">‹</button>
+          <button type="button" className="zx-carousel-arrow" onClick={() => scrollByCards(1)} aria-label="Ver producto siguiente">›</button>
+        </div>}
       </div>
-      <div className="zt-spotlight-media"><SceneImage src={image} alt={product.name} /></div>
-    </article>
+    </div>
+    <div className="zt-spotlight-track" ref={trackRef}>
+      {items.map(product => {
+        const image = getStorefrontProductImage(product);
+        return <article className="zt-spotlight-slide" key={product.id} data-zx-reveal>
+          <div className="zt-spotlight-copy">
+            <span className="zt-spotlight-badge">Más vendido</span>
+            <h3>{product.name}</h3>
+            <PriceDisplay price={product.price} originalPrice={product.originalPrice} />
+            <span className="zt-spotlight-stock">{getStockLabel(product.stock)}</span>
+            <div className="zt-spotlight-actions">
+              <a className="zt-button zx-primary" href={getProductPath(product)}>Comprar ahora<span aria-hidden="true">↗</span></a>
+              <a className="zt-spotlight-link" href={getProductPath(product)}>Ver detalles <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+          <div className="zt-spotlight-media"><SceneImage src={image} alt={product.name} /></div>
+        </article>;
+      })}
+    </div>
   </section>;
 }
 

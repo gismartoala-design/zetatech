@@ -13,6 +13,8 @@ const ProductCreateSchema = z.object({
   isActive: z.boolean().default(true),
   featured: z.boolean().default(false),
   hasVariants: z.boolean().default(false),
+  fakeDiscountEnabled: z.boolean().nullable().optional(),
+  fakeDiscountPercent: z.coerce.number().min(0, "El porcentaje debe ser mayor o igual a 0").max(99, "El porcentaje debe ser menor a 100").nullable().optional(),
   userId: z.string().optional(), // Hacer opcional para que el controlador lo maneje
 });
 

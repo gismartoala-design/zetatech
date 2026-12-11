@@ -25,13 +25,20 @@ function getProductOffer(product, now = new Date(), { fakeDisplay = false, displ
   const currentPrice = Math.round(applied.reduce((price,discount) => price * (1 - Number(discount.percent_value ?? Number(discount.percent || 0) / 100)), originalPrice) * 100) / 100;
   const realOfferActive = currentPrice < originalPrice && currentPrice > 0;
 
-  if (realOfferActive || !fakeDisplay || currentPrice <= 0) {
+  // El admin puede apagar el descuento fantasma por producto (ej. productos ya
+  // posicionados en el precio mínimo) y/o fijar su propio porcentaje, que
+  // manda sobre el ajuste general de la tienda.
+  const productFakeDisplay = product.fakeDiscountEnabled !== false && fakeDisplay;
+  if (realOfferActive || !productFakeDisplay || currentPrice <= 0) {
     return { originalPrice, currentPrice: realOfferActive ? currentPrice : originalPrice, discountPercent: realOfferActive ? Math.round((1 - currentPrice / originalPrice) * 100) : 0, offerActive: realOfferActive };
   }
 
-  const percent = Number.isFinite(displayDiscountPercent) && displayDiscountPercent > 0 && displayDiscountPercent < 100
-    ? displayDiscountPercent
-    : FALLBACK_DISPLAY_DISCOUNT_PERCENT;
+  const productPercent = Number(product.fakeDiscountPercent);
+  const percent = Number.isFinite(productPercent) && productPercent > 0 && productPercent < 100
+    ? productPercent
+    : Number.isFinite(displayDiscountPercent) && displayDiscountPercent > 0 && displayDiscountPercent < 100
+      ? displayDiscountPercent
+      : FALLBACK_DISPLAY_DISCOUNT_PERCENT;
   const fakeOriginalPrice = Math.round((currentPrice / (1 - percent / 100)) * 100) / 100;
   return { originalPrice: fakeOriginalPrice, currentPrice, discountPercent: percent, offerActive: true };
 }

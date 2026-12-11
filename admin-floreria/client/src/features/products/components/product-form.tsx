@@ -152,6 +152,43 @@ export default function ProductForm({
           }
         />
         <label className="text-sm font-medium">Producto destacado</label>
+        <span className="text-xs text-gray-500">(aparece en la sección "Producto estrella" de la tienda)</span>
+      </div>
+
+      <div className="space-y-2 rounded-lg border p-3">
+        <div className="flex items-center space-x-2">
+          <input
+            type="checkbox"
+            checked={formData.fakeDiscountEnabled}
+            onChange={(e) =>
+              setFormData({ ...formData, fakeDiscountEnabled: e.target.checked })
+            }
+          />
+          <label className="text-sm font-medium">Mostrar precio de antes/ahora</label>
+        </div>
+        <p className="text-xs text-gray-500">
+          Si no tiene un descuento real activo, la tienda igual muestra un precio tachado para generar expectativa.
+          Desactívalo para este producto si no quieres ese efecto.
+        </p>
+        {formData.fakeDiscountEnabled && (
+          <div>
+            <label className="mb-1 block text-sm font-medium">% a mostrar (opcional)</label>
+            <Input
+              type="number"
+              min="0"
+              max="99"
+              step="1"
+              value={formData.fakeDiscountPercent ?? ""}
+              onChange={(e) =>
+                setFormData({
+                  ...formData,
+                  fakeDiscountPercent: e.target.value === "" ? null : parseInt(e.target.value, 10),
+                })
+              }
+              placeholder="Usa el % general de la tienda"
+            />
+          </div>
+        )}
       </div>
 
       <div className="flex items-center space-x-2">

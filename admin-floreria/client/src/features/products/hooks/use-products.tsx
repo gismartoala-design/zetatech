@@ -52,6 +52,8 @@ export default function useProducts() {
     isActive: true,
     featured: false,
     hasVariants: false,
+    fakeDiscountEnabled: true,
+    fakeDiscountPercent: null,
   });
 
   const [variants, setVariants] = useState<Array<Variant>>([]);
@@ -133,6 +135,8 @@ export default function useProducts() {
           isActive: formData.isActive,
           featured: formData.featured,
           hasVariants: formData.hasVariants,
+          fakeDiscountEnabled: formData.fakeDiscountEnabled,
+          fakeDiscountPercent: formData.fakeDiscountEnabled ? formData.fakeDiscountPercent : null,
           price: formData.price,
           userId: user?.id,
         },
@@ -182,6 +186,8 @@ export default function useProducts() {
       isActive: product.isActive,
       featured: product.featured,
       hasVariants: product.hasVariants,
+      fakeDiscountEnabled: product.fakeDiscountEnabled !== false,
+      fakeDiscountPercent: product.fakeDiscountPercent ?? null,
     });
 
     if (product.variants && product.variants.length > 0) {
@@ -227,6 +233,8 @@ export default function useProducts() {
       isActive: true,
       featured: false,
       hasVariants: false,
+      fakeDiscountEnabled: true,
+      fakeDiscountPercent: null,
     });
     setVariants([]);
   };

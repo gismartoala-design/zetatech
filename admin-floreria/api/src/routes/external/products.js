@@ -111,6 +111,8 @@ router.get('/', async (req, res) => {
         stock: true,
         featured: true,
         hasVariants: true,
+        fakeDiscountEnabled: true,
+        fakeDiscountPercent: true,
         createdAt: true,
         discounts_products: { include: { discounts: true } },
         variants: {
