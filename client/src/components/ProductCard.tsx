@@ -133,7 +133,11 @@ export function ProductCard({ product, priority = false, showBestSellerBadge = t
           className="h-full w-full object-contain object-center p-4 transition-transform duration-500 group-hover:scale-105"
         />}
 
-        {product.isBestSeller && showBestSellerBadge && !product.originalPrice && (
+        {/* Antes se ocultaba si había precio de antes/ahora; con el descuento
+            fantasma casi todas las tarjetas lo tienen, así que esa condición
+            dejaba la insignia de "Más vendido" sin mostrarse casi nunca. Van
+            en esquinas distintas, no compiten. */}
+        {product.isBestSeller && showBestSellerBadge && (
           <div className="absolute top-6 left-6 z-10 rounded-full bg-accent px-4 py-1.5 text-[9px] font-black uppercase tracking-widest text-white shadow-lg">
             Mas Vendido
           </div>

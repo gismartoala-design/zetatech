@@ -397,6 +397,31 @@ export default function ProductDetails() {
             </div>
 
             <p className="mb-5 flex items-center gap-2 text-sm font-semibold text-accent"><Truck className="h-4 w-4"/> Envío gratis en Guayaquil · Entrega en 24 horas</p>
+
+            {/* Antes iba después de descripción/especificaciones: con fichas largas,
+                el botón de compra quedaba varias pantallas más abajo. */}
+            <div className="product-detail-actions">
+              <button type="button" onClick={handleBuyNow} disabled={isBuying || soldOut} className="ui-btn-primary disabled:cursor-not-allowed disabled:opacity-50">
+                {isBuying ? (
+                  <Loader2 className="h-5 w-5 animate-spin" />
+                ) : (
+                  <ShoppingBag className="h-5 w-5" />
+                )}
+                {soldOut ? "Agotado" : isBuying ? "Cargando..." : "Comprar ahora"}
+              </button>
+              <button type="button" onClick={handleAddToCart} disabled={soldOut} className="ui-btn-secondary disabled:cursor-not-allowed disabled:opacity-50">
+                <Plus className="h-5 w-5" /> Agregar al carrito
+              </button>
+              <a
+                href={`https://wa.me/${DEFAULT_COMPANY.phoneDigits}?text=${encodeURIComponent(`Hola, me interesa ${product.name}. ¿Me pueden asesorar?`)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="product-detail-whatsapp"
+              >
+                <MessageSquare className="h-4 w-4" /> Consultar por WhatsApp
+              </a>
+            </div>
+
             {product.description && <details className="product-description-panel" open>
               <summary>Descripción</summary>
               <p className="product-description-strong">{product.description}</p>
@@ -423,28 +448,6 @@ export default function ProductDetails() {
                 </div>
               </details>
             ) : null}
-
-            <div className="product-detail-actions">
-              <button type="button" onClick={handleBuyNow} disabled={isBuying || soldOut} className="ui-btn-primary disabled:cursor-not-allowed disabled:opacity-50">
-                {isBuying ? (
-                  <Loader2 className="h-5 w-5 animate-spin" />
-                ) : (
-                  <ShoppingBag className="h-5 w-5" />
-                )}
-                {soldOut ? "Agotado" : isBuying ? "Cargando..." : "Comprar ahora"}
-              </button>
-              <button type="button" onClick={handleAddToCart} disabled={soldOut} className="ui-btn-secondary disabled:cursor-not-allowed disabled:opacity-50">
-                <Plus className="h-5 w-5" /> Agregar al carrito
-              </button>
-              <a
-                href={`https://wa.me/${DEFAULT_COMPANY.phoneDigits}?text=${encodeURIComponent(`Hola, me interesa ${product.name}. ¿Me pueden asesorar?`)}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="product-detail-whatsapp"
-              >
-                <MessageSquare className="h-4 w-4" /> Consultar por WhatsApp
-              </a>
-            </div>
 
             <div className="mt-6 pt-5 border-t border-foreground/10 flex flex-wrap items-center gap-5 text-xs font-medium text-foreground/60">
               <span className="flex items-center gap-2">
