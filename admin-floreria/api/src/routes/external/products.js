@@ -1,6 +1,6 @@
 const express = require('express');
 const { db: prisma } = require('../../lib/prisma');
-const { getProductOffer } = require('../../utils/productPricing');
+const { getProductOffer, resolveFakeDiscountProductIds } = require('../../utils/productPricing');
 
 const router = express.Router();
 
@@ -99,6 +99,15 @@ router.get('/', async (req, res) => {
     const company = await prisma.company.findFirst({ where: { isActive: true }, select: { settings: true } });
     const displayDiscountPercent = Number(company?.settings?.storeDisplayDiscountPercent);
 
+    // Sobre el catálogo completo, no sobre el filtro de esta petición: así los
+    // mismos productos llevan precio tachado en el home, en una categoría y en
+    // una búsqueda.
+    const catalogo = await prisma.product.findMany({
+      where: { isActive: true, isDeleted: false },
+      select: { id: true, fakeDiscountEnabled: true },
+    });
+    const fakeDiscountIds = resolveFakeDiscountProductIds(catalogo);
+
     const products = await prisma.product.findMany({
       where,
       select: {
@@ -148,7 +157,7 @@ router.get('/', async (req, res) => {
       })
       .slice(0, limit || products.length)
       .map((p) => {
-      const offer = getProductOffer(p, undefined, { fakeDisplay: true, displayDiscountPercent });
+      const offer = getProductOffer(p, undefined, { fakeDisplay: fakeDiscountIds.has(String(p.id)), displayDiscountPercent });
       // Descriptions are authored as multiline text in the administrator.
       // Preserve paragraphs, indentation and quotes; only normalize line endings.
       const fullDescription = String(p.description ?? '').replace(/\r\n?/g, '\n');

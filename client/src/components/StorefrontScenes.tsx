@@ -209,6 +209,7 @@ export function FeaturedProductScene({ products }: { products: Product[] }) {
             <h3>{product.name}</h3>
             <PriceDisplay price={product.price} originalPrice={product.originalPrice} />
             <span className="zt-spotlight-stock">{getStockLabel(product.stock)}</span>
+            <span className="zx-spotlight-ship">Envío gratis en Guayaquil · Entrega en 24 horas</span>
             <div className="zt-spotlight-actions">
               <a className="zt-button zx-primary" href={getProductPath(product)}>Comprar ahora<span aria-hidden="true">↗</span></a>
               <a className="zt-spotlight-link" href={getProductPath(product)}>Ver detalles <span aria-hidden="true">↗</span></a>

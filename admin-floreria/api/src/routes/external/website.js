@@ -1,6 +1,6 @@
 const express = require('express');
 const { db } = require('../../lib/prisma');
-const { getProductOffer } = require('../../utils/productPricing');
+const { getProductOffer, resolveFakeDiscountProductIds } = require('../../utils/productPricing');
 const router = express.Router();
 async function resolveCompany(req) {
     // Deployments may pin their storefront company. Otherwise only a unique
@@ -31,9 +31,10 @@ router.get('/products', async (req,res,next)=>{
     if (!company) return res.status(404).json({ message: 'Sitio no configurado' });
     const products=await db.product.findMany({where:{companyId:company.id,isActive:true,isDeleted:false},orderBy:[{sortOrder:'asc'},{createdAt:'desc'}],select:{id:true,name:true,description:true,price:true,image:true,category:true,stock:true,featured:true,sortOrder:true,hasVariants:true,fakeDiscountEnabled:true,fakeDiscountPercent:true,createdAt:true,variants:{where:{isActive:true,isDeleted:false}},discounts_products:{include:{discounts:true}}}});
     const displayDiscountPercent=Number(company.settings?.storeDisplayDiscountPercent);
+    const fakeDiscountIds=resolveFakeDiscountProductIds(products);
     res.set('Cache-Control','no-store');
     res.json({data:products.map(p=>{
-      const offer=getProductOffer(p, undefined, { fakeDisplay: true, displayDiscountPercent });
+      const offer=getProductOffer(p, undefined, { fakeDisplay: fakeDiscountIds.has(String(p.id)), displayDiscountPercent });
       const {discounts_products,variants,...publicProduct}=p;
       return {...publicProduct,price:`$${offer.currentPrice.toFixed(2)}`,originalPrice:offer.offerActive?`$${offer.originalPrice.toFixed(2)}`:null,discountPercent:offer.discountPercent,isBestSeller:p.featured};
     })});

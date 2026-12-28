@@ -167,8 +167,9 @@ export default function ProductForm({
           <label className="text-sm font-medium">Mostrar precio de antes/ahora</label>
         </div>
         <p className="text-xs text-gray-500">
-          Si no tiene un descuento real activo, la tienda igual muestra un precio tachado para generar expectativa.
-          Desactívalo para este producto si no quieres ese efecto.
+          Marca esta casilla para que este producto se vea con precio tachado aunque no tenga un descuento real.
+          No conviene marcarlos todos: si todo el catálogo aparece rebajado, deja de llamar la atención.
+          Mientras no marques ninguno, la tienda muestra el efecto solo en 3 productos que elige sola.
         </p>
         {formData.fakeDiscountEnabled && (
           <div>

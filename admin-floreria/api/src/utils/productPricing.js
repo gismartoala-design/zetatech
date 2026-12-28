@@ -10,6 +10,38 @@
 // mercado, no quedar fijo para siempre.
 const FALLBACK_DISPLAY_DISCOUNT_PERCENT = 20;
 
+// Si todo el catálogo luce el mismo -20%, deja de generar expectativa y resta
+// credibilidad: el precio tachado solo va en unos pocos productos.
+const FAKE_DISCOUNT_PRODUCT_COUNT = 3;
+
+function hashProductId(id) {
+  let hash = 2166136261;
+  for (let index = 0; index < id.length; index += 1) {
+    hash ^= id.charCodeAt(index);
+    hash = Math.imul(hash, 16777619);
+  }
+  return hash >>> 0;
+}
+
+/**
+ * Qué productos muestran el precio de antes/ahora de vitrina. Manda lo que el
+ * admin marque en el panel; mientras no marque ninguno, la tienda elige sola
+ * unos pocos. La elección sale del id, así que es la misma en el home, en el
+ * catálogo y en cada filtro: el precio no puede cambiar de una pantalla a otra.
+ */
+function resolveFakeDiscountProductIds(catalog, count = FAKE_DISCOUNT_PRODUCT_COUNT) {
+  const marcados = catalog.filter((product) => product.fakeDiscountEnabled === true);
+  if (marcados.length > 0) return new Set(marcados.map((product) => String(product.id)));
+
+  return new Set(
+    catalog
+      .filter((product) => product.fakeDiscountEnabled !== false)
+      .map((product) => String(product.id))
+      .sort((a, b) => hashProductId(a) - hashProductId(b) || (a < b ? -1 : 1))
+      .slice(0, count),
+  );
+}
+
 function getProductOffer(product, now = new Date(), { fakeDisplay = false, displayDiscountPercent } = {}) {
   const variant = product.hasVariants ? product.variants?.find(v => v.isDefault) || product.variants?.[0] : null;
   const originalPrice = Number(variant ? variant.price : product.price || 0);
@@ -42,4 +74,9 @@ function getProductOffer(product, now = new Date(), { fakeDisplay = false, displ
   const fakeOriginalPrice = Math.round((currentPrice / (1 - percent / 100)) * 100) / 100;
   return { originalPrice: fakeOriginalPrice, currentPrice, discountPercent: percent, offerActive: true };
 }
-module.exports = { getProductOffer, FALLBACK_DISPLAY_DISCOUNT_PERCENT };
+module.exports = {
+  getProductOffer,
+  resolveFakeDiscountProductIds,
+  FALLBACK_DISPLAY_DISCOUNT_PERCENT,
+  FAKE_DISCOUNT_PRODUCT_COUNT,
+};

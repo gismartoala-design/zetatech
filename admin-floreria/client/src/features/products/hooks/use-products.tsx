@@ -52,7 +52,7 @@ export default function useProducts() {
     isActive: true,
     featured: false,
     hasVariants: false,
-    fakeDiscountEnabled: true,
+    fakeDiscountEnabled: false,
     fakeDiscountPercent: null,
   });
 
@@ -186,7 +186,7 @@ export default function useProducts() {
       isActive: product.isActive,
       featured: product.featured,
       hasVariants: product.hasVariants,
-      fakeDiscountEnabled: product.fakeDiscountEnabled !== false,
+      fakeDiscountEnabled: product.fakeDiscountEnabled === true,
       fakeDiscountPercent: product.fakeDiscountPercent ?? null,
     });
 
@@ -233,7 +233,7 @@ export default function useProducts() {
       isActive: true,
       featured: false,
       hasVariants: false,
-      fakeDiscountEnabled: true,
+      fakeDiscountEnabled: false,
       fakeDiscountPercent: null,
     });
     setVariants([]);
