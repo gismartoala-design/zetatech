@@ -217,6 +217,11 @@ function WebsiteEditor(){
           <button onClick={()=>updateBlock({productIds:[]})}>Usar selección automática</button>
         </Group>}
 
+        {block.type==='benefits'&&<Group title="Producto estrella">
+          <label className="we-field">Producto del banner<select value={block.productIds?.[0]||''} onChange={e=>updateBlock({productIds:e.target.value?[e.target.value]:[]})}><option value="">Automático (los marcados como destacados)</option>{products.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
+          <p className="we-hint">El banner que va debajo de esta sección, antes del catálogo. Si no eliges uno, se muestran los productos marcados como destacados en la ficha de cada producto.</p>
+        </Group>}
+
         {block.type==='benefits'&&itemsEditor(block,{title:'Categoría',text:'Texto breve',add:'Nueva categoría'},true,true)}
         {block.type==='brands'&&itemsEditor(block,{group:'Marcas y sus logos',title:'Nombre de la marca',image:'Logo',imageHint:'PNG con fondo transparente se ve mejor sobre el fondo oscuro. Sin logo se muestra el nombre escrito.',add:'Nueva marca',addLabel:'Agregar marca'},true,true)}
         {block.type==='gallery'&&itemsEditor(block,{title:'Título',text:'Texto',add:'Nuevo elemento'},true,true)}

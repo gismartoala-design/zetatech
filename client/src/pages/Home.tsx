@@ -65,7 +65,7 @@ export default function Home() {
           // contigo" y antes del catálogo: ambas secciones ya llevan a la
           // tienda, así que un empujón de un solo producto entre medio tiene
           // más sentido que repetir el mismo destino dos veces seguidas.
-          if (block.type === 'benefits') return <><CategoryScene block={block} products={products} /><FeaturedProductScene products={products} /></>;
+          if (block.type === 'benefits') return <><CategoryScene block={block} products={products} /><FeaturedProductScene block={block} products={products} /></>;
           if (block.type === 'brands') return <StorefrontBrands block={block} />;
           if (block.type === 'image') return <EditorialScene block={block} index={document.blocks.filter(item => item.type === 'image').findIndex(item => item.id === block.id)} />;
           if (block.type === 'faq') return null;

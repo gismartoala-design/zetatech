@@ -175,49 +175,45 @@ export function CategoryScene({ block, products }: { block: SiteBlock; products:
   </section>;
 }
 
-/** Productos estrella entre "Encuentra lo que va contigo" y el catálogo: ambas
- * secciones ya llevan a la tienda, así que aquí se da un empujón extra con
- * los productos que el admin marcó como "Producto destacado" antes de llegar
- * al catálogo completo. Si no hay ninguno marcado, se usa el primero
- * disponible para que la sección nunca quede vacía. */
-export function FeaturedProductScene({ products }: { products: Product[] }) {
+/** Banner del producto estrella, entre "Encuentra lo que va contigo" y el
+ * catálogo. Lo elige el admin en el editor del sitio (sección Beneficios →
+ * Producto estrella); si no eligió ninguno se usan los marcados como
+ * destacados y, en última instancia, el primero del catálogo, para que el
+ * banner nunca quede vacío. */
+export function FeaturedProductScene({ block, products }: { block: SiteBlock; products: Product[] }) {
   const trackRef = useRef<HTMLDivElement>(null);
-  const featured = products.filter(item => item.isBestSeller);
-  const items = featured.length ? featured : products.slice(0, 1);
+  const elegido = products.filter(item => item.id === block.productIds?.[0]);
+  const destacados = products.filter(item => item.isBestSeller);
+  const items = elegido.length ? elegido : destacados.length ? destacados : products.slice(0, 1);
   if (!items.length) return null;
   const scrollByCards = (direction: 1 | -1) => {
     const track = trackRef.current;
     if (!track) return;
-    track.scrollBy({ left: direction * Math.min(track.clientWidth * 0.8, 640), behavior: 'smooth' });
+    track.scrollBy({ left: direction * track.clientWidth, behavior: 'smooth' });
   };
   return <section className="zx-section zx-featured-product">
-    <div className="zx-section-heading" data-zx-reveal>
-      <div className="zx-section-heading-row">
-        <div><span className="zx-eyebrow">Producto estrella</span><h2>Lo que más se lleva la gente</h2></div>
-        {items.length > 1 && <div className="zx-carousel-nav">
-          <button type="button" className="zx-carousel-arrow" onClick={() => scrollByCards(-1)} aria-label="Ver producto anterior">‹</button>
-          <button type="button" className="zx-carousel-arrow" onClick={() => scrollByCards(1)} aria-label="Ver producto siguiente">›</button>
-        </div>}
-      </div>
-    </div>
-    <div className="zt-spotlight-track" ref={trackRef}>
-      {items.map(product => {
-        const image = getStorefrontProductImage(product);
-        return <article className="zt-spotlight-slide" key={product.id} data-zx-reveal>
-          <div className="zt-spotlight-copy">
-            <span className="zt-spotlight-badge">Más vendido</span>
-            <h3>{product.name}</h3>
-            <PriceDisplay price={product.price} originalPrice={product.originalPrice} />
-            <span className="zt-spotlight-stock">{getStockLabel(product.stock)}</span>
-            <span className="zx-spotlight-ship">Envío gratis en Guayaquil · Entrega en 24 horas</span>
-            <div className="zt-spotlight-actions">
-              <a className="zt-button zx-primary" href={getProductPath(product)}>Comprar ahora<span aria-hidden="true">↗</span></a>
-              <a className="zt-spotlight-link" href={getProductPath(product)}>Ver detalles <span aria-hidden="true">↗</span></a>
+    <div className="zx-featured-shell">
+      {items.length > 1 && <div className="zx-carousel-nav zx-featured-nav">
+        <button type="button" className="zx-carousel-arrow" onClick={() => scrollByCards(-1)} aria-label="Ver producto anterior">‹</button>
+        <button type="button" className="zx-carousel-arrow" onClick={() => scrollByCards(1)} aria-label="Ver producto siguiente">›</button>
+      </div>}
+      <div className="zt-spotlight-track" ref={trackRef}>
+        {items.map(product => {
+          const image = getStorefrontProductImage(product);
+          return <article className="zt-spotlight-slide" key={product.id} data-zx-reveal>
+            <div className="zt-spotlight-media"><SceneImage src={image} alt={product.name} /></div>
+            <div className="zt-spotlight-copy">
+              <span className="zt-spotlight-badge">Producto estrella</span>
+              <h3><a href={getProductPath(product)}>{product.name}</a></h3>
+              <span className="zx-spotlight-ship">{getStockLabel(product.stock)} · Envío gratis en Guayaquil en 24 h</span>
             </div>
-          </div>
-          <div className="zt-spotlight-media"><SceneImage src={image} alt={product.name} /></div>
-        </article>;
-      })}
+            <div className="zx-spotlight-buy">
+              <PriceDisplay price={product.price} originalPrice={product.originalPrice} />
+              <a className="zt-button zx-primary" href={getProductPath(product)}>Comprar ahora<span aria-hidden="true">↗</span></a>
+            </div>
+          </article>;
+        })}
+      </div>
     </div>
   </section>;
 }
